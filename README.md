@@ -1,23 +1,44 @@
-# Parcel store
+# Parcel Store
 
-A free local parcel ordering and delivery coordination PWA.
+A simple, free delivery app that works across phones.
 
-## Connect Firebase
+## What it does
 
-1. Create a free Firebase project at https://console.firebase.google.com/.
-2. Add a Web app and copy its config into `firebase-config.js`.
-3. Enable Anonymous and Email/Password sign-in in Authentication.
-4. Create Firestore and Storage.
-5. Publish `firestore.rules` and `storage.rules` from this repository in their Firebase consoles.
-6. Create your delivery account under Authentication → Users. Copy its UID.
-7. In Firestore create `roles/{UID}` with `role` string field set to `delivery`. Do this only for your own delivery account.
-8. Enable GitHub Pages in repository Settings → Pages → Deploy from branch → main → /(root).
-9. Open the Pages URL on your phone. Customer access is anonymous; delivery signs in with the Firebase email/password.
+- Customers browse items, add them to a cart and place free orders.
+- The delivery person sees incoming orders and customer contact/address details.
+- The delivery person updates the status and arrival estimate.
+- Customers confirm handover and leave a rating.
+- No payment gateway or customer account form is needed.
 
-The app does not collect payments, dispatch couriers or track parcels automatically. You enter arrival estimates and update order status. Customer receipt confirmation and reviews follow the handover.
+## One-time owner setup
 
-Never put service-account keys or delivery passwords in this public repository. A shared code embedded in public source would not be secret, so delivery access is role-gated instead.
+The app needs one shared online database so different phones see the same catalogue and orders. Firebase's free tier can provide this. This is a one-time owner setup, not something customers need to do.
 
-## Android
+1. Open [Firebase Console](https://console.firebase.google.com/) and create a project.
+2. In Project settings → Your apps, add a Web app. Copy its Firebase config into `firebase-config.js` in this repository and commit the file.
+3. In Authentication → Sign-in method, enable **Anonymous** and **Email/Password**.
+4. Create a **Cloud Firestore** database.
+5. In Firestore → Rules, publish the contents of `firestore.rules`.
+6. In Storage, get started and publish the contents of `storage.rules`.
+7. In Authentication → Users, add the delivery person's email and password. Copy that user's UID.
+8. In Firestore, create a collection named `roles`. Add a document whose ID is that UID, with a string field `role` set to `delivery`.
+9. In this GitHub repository, open Settings → Pages. Select **Deploy from a branch**, branch **main**, folder **/(root)**, then Save.
 
-This is an installable PWA. In Android Chrome, open the deployed site and choose ⋮ → Install app / Add to Home screen. APK/AAB packaging is a separate step.
+After GitHub Pages finishes publishing, open:
+
+https://cgpsneti-lang.github.io/parcel-store/
+
+Customers can open the same link on any phone. The delivery person uses **Delivery mode** and their delivery login.
+
+## Android install
+
+Open the published link in Chrome on Android → ⋮ → **Install app** (or **Add to Home screen**).
+
+## Important
+
+- The app does not collect money. Any item price is informational; orders are not paid in-app.
+- Delivery status and arrival estimates are updated manually by the delivery person.
+- In-app live updates work while the app is connected. Browser notifications require permission and the app to be open; this version does not send background push notifications after the app is closed.
+- Do not put Firebase service-account credentials or delivery passwords in this public repository.
+- The Firebase web config is designed to be public; security is enforced by the Firestore and Storage rules.
+- This is a PWA now. An APK can be packaged after the website is published and tested.
