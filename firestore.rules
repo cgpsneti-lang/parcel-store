@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isDelivery() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role == "delivery";
+    }
+    match /roles/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /products/{id} {
+      allow read: if true;
+      allow create, update, delete: if isDelivery();
+    }
+    match /orders/{id} {
+      allow create: if signedIn()
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.status == "new"
+        && request.resource.data.keys().hasOnly([
+          "customerUid","customerName","customerPhone","address","arrivalRequest",
+          "items","total","status","createdAt","updatedAt"
+        ]);
+      allow read: if signedIn() && (resource.data.customerUid == request.auth.uid || isDelivery());
+      allow update: if signedIn() && (
+        (isDelivery() && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["status","arrivalEstimate","updatedAt"])) ||
+        (resource.data.customerUid == request.auth.uid &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(["customerConfirmed","review","updatedAt"]))
+      );
+      allow delete: if isDelivery();
+    }
+  }
+}
